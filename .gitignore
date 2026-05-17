@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.contextdrop/
+context.md
+context.json
+AI-prompt.txt
