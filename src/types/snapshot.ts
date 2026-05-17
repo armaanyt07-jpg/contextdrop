@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BrainSchema } from "./brain.js";
+import { BrainV2Schema } from "./brain.js";
 
 /** Schema for a single file change record */
 export const ChangeRecordSchema = z.object({
@@ -10,11 +10,11 @@ export const ChangeRecordSchema = z.object({
 
 export type ChangeRecord = z.infer<typeof ChangeRecordSchema>;
 
-/** Schema for a snapshot file */
+/** Schema for a snapshot file — stores full V2 brain state */
 export const SnapshotSchema = z.object({
   id: z.string(),
   time: z.string(),
-  brainState: BrainSchema,
+  brainState: BrainV2Schema,
   changes: z.array(ChangeRecordSchema),
 });
 

@@ -9,6 +9,8 @@ export const TimelineEventType = z.enum([
   "import",
   "snapshot",
   "restore",
+  "scan",
+  "watch",
 ]);
 
 export type TimelineEventType = z.infer<typeof TimelineEventType>;

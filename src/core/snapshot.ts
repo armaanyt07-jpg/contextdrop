@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import type { Brain } from "../types/brain.js";
+import type { BrainV2 } from "../types/brain.js";
 import type { ChangeRecord, Snapshot } from "../types/snapshot.js";
 import { SnapshotSchema } from "../types/snapshot.js";
 import { snapshotsPath } from "../utils/paths.js";
@@ -28,10 +28,11 @@ export async function getNextSnapshotId(root: string): Promise<string> {
 
 /**
  * Create a new snapshot of the current brain state.
+ * Accepts BrainV2 (superset of Brain) for full context capture.
  */
 export async function createSnapshot(
   root: string,
-  brain: Brain,
+  brain: BrainV2,
   changes: ChangeRecord[] = []
 ): Promise<Snapshot> {
   const id = await getNextSnapshotId(root);
@@ -80,5 +81,24 @@ export async function loadSnapshot(
 
   const raw = await fs.readFile(filePath, "utf-8");
   const data = JSON.parse(raw);
-  return SnapshotSchema.parse(data);
+
+  // Try strict parse first; fall back to a lenient migration for old V1 snapshots
+  const result = SnapshotSchema.safeParse(data);
+  if (result.success) return result.data;
+
+  // Legacy V1 snapshot: brainState may be missing V2 fields — inject defaults
+  const migrated = {
+    ...data,
+    brainState: {
+      modules: [],
+      recentWork: [],
+      missingFeatures: [],
+      nextSuggestions: [],
+      detectedFrameworks: [],
+      detectedLanguages: [],
+      ...data.brainState,
+    },
+  };
+  return SnapshotSchema.parse(migrated);
 }
+

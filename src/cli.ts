@@ -5,6 +5,8 @@ import { registerLoadCommand } from "./cli/load.js";
 import { registerExportCommand } from "./cli/export.js";
 import { registerImportCommand } from "./cli/import.js";
 import { registerSnapshotCommand } from "./cli/snapshot.js";
+import { registerScanCommand } from "./cli/scan.js";
+import { registerWatchCommand } from "./cli/watch.js";
 
 const program = new Command();
 
@@ -22,5 +24,8 @@ registerLoadCommand(program);
 registerExportCommand(program);
 registerImportCommand(program);
 registerSnapshotCommand(program);
+registerScanCommand(program);
+registerWatchCommand(program);
 
 program.parse();
+

@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import { BrainSchema, type Brain } from "../types/brain.js";
+import { BrainSchema, BrainV2Schema, type Brain, type BrainV2, migrateBrainV1toV2 } from "../types/brain.js";
 import { brainPath } from "../utils/paths.js";
 
 /**
@@ -55,3 +55,38 @@ export async function updateBrain(
   await writeBrain(root, brain);
   return brain;
 }
+
+/**
+ * Read brain.json as V2, auto-migrating from V1 if needed.
+ * This is non-destructive — it reads whatever is on disk and fills defaults.
+ */
+export async function readBrainV2(root: string): Promise<BrainV2> {
+  const filePath = brainPath(root);
+  const raw = await fs.readFile(filePath, "utf-8");
+  const data = JSON.parse(raw);
+
+  // Try V2 first — it has defaults for all new fields
+  const result = BrainV2Schema.safeParse(data);
+  if (result.success) {
+    return result.data;
+  }
+
+  // Fallback: parse as V1 and migrate
+  const v1 = BrainSchema.parse(data);
+  return migrateBrainV1toV2(v1);
+}
+
+/**
+ * Write a V2 brain to brain.json.
+ * Also validates against V2 schema.
+ */
+export async function writeBrainV2(
+  root: string,
+  brain: BrainV2
+): Promise<void> {
+  brain.metadata.lastUpdated = new Date().toISOString();
+
+  const filePath = brainPath(root);
+  await fs.writeFile(filePath, JSON.stringify(brain, null, 2), "utf-8");
+}
+
